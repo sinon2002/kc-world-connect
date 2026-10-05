@@ -28,15 +28,16 @@ export function StoriesEditor() {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {local.items.map((item) => (
           <ListItemShell key={item.id} onRemove={() => removeItem(item.id)}>
-            <div className="grid grid-cols-2 gap-2">
-              <MediaUpload kind="image" value={item.photo} onChange={(url) => updateItem(item.id, { photo: url })} label="Фото" />
-              <MediaUpload kind="video" value={item.video} onChange={(url) => updateItem(item.id, { video: url })} label="Видео (необязательно)" />
+            <MediaUpload kind="image" value={item.photo} onChange={(url) => updateItem(item.id, { photo: url })} label="Фото (оно же обложка видео)" />
+            <div className="mt-3">
+              <Field label="Ссылка на видео (YouTube), необязательно">
+                <TextInput
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  value={item.video ?? ""}
+                  onChange={(e) => updateItem(item.id, { video: e.target.value.trim() || undefined })}
+                />
+              </Field>
             </div>
-            {item.video && (
-              <div className="mt-2">
-                <MediaUpload kind="image" value={item.videoCover} onChange={(url) => updateItem(item.id, { videoCover: url })} label="Обложка для видео (необязательно)" />
-              </div>
-            )}
             <div className="mt-3 space-y-2.5">
               <Field label="Имя">
                 <TextInput value={item.name} onChange={(e) => updateItem(item.id, { name: e.target.value })} />

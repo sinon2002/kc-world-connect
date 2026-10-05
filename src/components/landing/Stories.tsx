@@ -3,9 +3,16 @@ import { GraduationCap, Play, Quote, BookMarked, X } from "lucide-react";
 import { Reveal, SectionHeading } from "./Reveal";
 import { useContentSection } from "@/lib/content";
 
-function StoryThumb({ src, cover }: { src: string; cover?: string }) {
-  if (cover) return <img src={cover} alt="" className="h-full w-full object-cover" />;
-  return <video src={src} className="h-full w-full object-cover" muted playsInline preload="metadata" />;
+/** Это ссылка на видеофайл (а не на YouTube и т.п.)? */
+function isVideoFile(url: string): boolean {
+  return /\.(mp4|webm|mov|m4v|ogg)$/i.test(url.split(/[?#]/)[0] ?? "");
+}
+
+function StoryThumb({ src, cover }: { src: string; cover?: string | undefined }) {
+  if (cover) return <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />;
+  // Видеофайл без обложки: ничего не скачиваем заранее, чтобы не тратить трафик
+  if (isVideoFile(src)) return <video src={src} className="h-full w-full object-cover" muted playsInline preload="none" />;
+  return <div className="h-full w-full bg-on-navy/8" />;
 }
 
 function VideoModal({ src, name, onClose }: { src: string; name: string; onClose: () => void }) {
@@ -18,7 +25,7 @@ function VideoModal({ src, name, onClose }: { src: string; name: string; onClose
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-6 backdrop-blur-sm"
     >
       <div onClick={(e) => e.stopPropagation()} className="relative aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-2xl bg-black shadow-2xl">
-        <video src={src} className="h-full w-full object-cover" controls autoPlay playsInline />
+        <video src={src} className="h-full w-full object-cover" controls autoPlay playsInline preload="none" />
         <button
           type="button"
           onClick={onClose}
@@ -56,12 +63,16 @@ export function Stories() {
               className="min-w-[68%] max-w-[260px] snap-center rounded-2xl border border-on-navy/12 bg-navy-2/70 p-4 transition-transform duration-300 hover:-translate-y-1 sm:min-w-0 sm:max-w-none"
             >
               <div
-                onClick={() => s.video && setActiveVideo({ src: s.video, name: s.name })}
+                onClick={() => {
+                  if (!s.video) return;
+                  if (isVideoFile(s.video)) setActiveVideo({ src: s.video, name: s.name });
+                  else window.open(s.video, "_blank", "noopener,noreferrer");
+                }}
                 className={`grid place-items-center overflow-hidden rounded-xl bg-on-navy/8 ${s.video ? "aspect-[4/5] cursor-pointer" : "aspect-video"}`}
               >
                 {s.video ? (
                   <div className="relative h-full w-full">
-                    <StoryThumb src={s.video} cover={s.videoCover} />
+                    <StoryThumb src={s.video} cover={s.videoCover ?? s.photo} />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors hover:bg-black/35">
                       <span className="grid size-12 place-items-center rounded-full bg-black/70 shadow-lg transition-transform duration-200 hover:scale-105">
                         <Play className="ml-0.5 size-5 fill-white text-white" aria-hidden="true" />
