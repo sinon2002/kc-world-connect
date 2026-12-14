@@ -82,13 +82,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [
+      links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
      
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+    ],
+    scripts: [
+      {
+        src: "https://www.googletagmanager.com/gtm.js?id=GTM-NRWTLPRS",
+        async: true,
+      },
+      {
+        children: `
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+        `,
+      },
     ],
   }),
   shellComponent: RootShell,
